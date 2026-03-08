@@ -5,6 +5,7 @@ import type {
   ContactsResponse,
   CreateContactPayload,
   ErrorResponse,
+  UpdateContactPayload,
 } from '../../shared/types';
 import { ContactModal, type ContactModalMode } from './components/ContactModal';
 import { formatBalance } from './utils/formatBalance';
@@ -49,6 +50,43 @@ export function App(): JSX.Element {
     }
 
     setContacts((previousContacts) => [...previousContacts, createdContact]);
+    setModalState(null);
+  }
+
+  async function handleUpdateContact(
+    contactId: string,
+    payload: UpdateContactPayload,
+  ): Promise<void> {
+    const response = await fetch(`/api/contacts/${contactId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = (await response.json()) as Partial<
+      ContactResponse & ErrorResponse
+    >;
+
+    if (!response.ok) {
+      const message =
+        typeof data.error === 'string'
+          ? data.error
+          : 'Failed to update contact.';
+      throw new Error(message);
+    }
+
+    const updatedContact = data.contact;
+    if (!updatedContact || typeof updatedContact.id !== 'string') {
+      throw new Error('Invalid contact response.');
+    }
+
+    setContacts((previousContacts) =>
+      previousContacts.map((contact) =>
+        contact.id === updatedContact.id ? updatedContact : contact,
+      ),
+    );
     setModalState(null);
   }
 
@@ -115,6 +153,7 @@ export function App(): JSX.Element {
               <th>Name</th>
               <th>Balance</th>
               <th>Last Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -129,6 +168,17 @@ export function App(): JSX.Element {
                 <td>{`${contact.firstName} ${contact.lastName}`}</td>
                 <td>{formatBalance(contact.balance)}</td>
                 <td>{contact.lastStatus}</td>
+                <td>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setModalState({ mode: 'edit', contact });
+                    }}
+                  >
+                    Edit
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -140,6 +190,10 @@ export function App(): JSX.Element {
           mode={modalState.mode}
           contact={modalState.contact}
           onCreate={handleCreateContact}
+          onUpdate={handleUpdateContact}
+          onCancelEdit={() => {
+            setModalState(null);
+          }}
           onClose={() => {
             setModalState(null);
           }}
