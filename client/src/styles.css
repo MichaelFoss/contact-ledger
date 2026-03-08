@@ -11,3 +11,21 @@ body {
 .app-shell {
   padding: 2rem;
 }
+
+.contact-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.contact-table th,
+.contact-table td {
+  border-bottom: 1px solid #2f4355;
+  padding: 0.75rem;
+  text-align: left;
+}
+
+.contact-table th {
+  color: #b4c5d3;
+  font-weight: 600;
+}
