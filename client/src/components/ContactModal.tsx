@@ -13,12 +13,23 @@ interface ContactModalProps {
   contact?: Contact;
   onCreate: (payload: CreateContactPayload) => Promise<void>;
   onUpdate: (contactId: string, payload: UpdateContactPayload) => Promise<void>;
+  onDelete: (contactId: string) => Promise<void>;
   onCancelEdit: () => void;
+  onCancelDelete: () => void;
   onClose: () => void;
 }
 
 export function ContactModal(props: ContactModalProps): JSX.Element {
-  const { mode, contact, onCreate, onUpdate, onCancelEdit, onClose } = props;
+  const {
+    mode,
+    contact,
+    onCreate,
+    onUpdate,
+    onDelete,
+    onCancelEdit,
+    onCancelDelete,
+    onClose,
+  } = props;
   const [firstName, setFirstName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');
   const [balance, setBalance] = useState<string>('0.00');
@@ -26,6 +37,8 @@ export function ContactModal(props: ContactModalProps): JSX.Element {
   const [notes, setNotes] = useState<string>('');
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
   useEffect(() => {
     if (mode === 'create') {
@@ -45,6 +58,10 @@ export function ContactModal(props: ContactModalProps): JSX.Element {
       setNotes(contact.notes);
       setFormError(null);
       setIsSubmitting(false);
+    }
+    if (mode === 'deleteConfirm') {
+      setDeleteError(null);
+      setIsDeleting(false);
     }
   }, [contact, mode]);
 
@@ -116,6 +133,23 @@ export function ContactModal(props: ContactModalProps): JSX.Element {
     } catch (editError) {
       setFormError((editError as Error).message);
       setIsSubmitting(false);
+    }
+  }
+
+  async function handleDeleteConfirm(): Promise<void> {
+    if (!contact) {
+      setDeleteError('Missing contact to delete.');
+      return;
+    }
+
+    setDeleteError(null);
+    setIsDeleting(true);
+
+    try {
+      await onDelete(contact.id);
+    } catch (deleteRequestError) {
+      setDeleteError((deleteRequestError as Error).message);
+      setIsDeleting(false);
     }
   }
 
@@ -296,6 +330,32 @@ export function ContactModal(props: ContactModalProps): JSX.Element {
                 Cancel
               </button>
             </form>
+          </>
+        ) : mode === 'deleteConfirm' && contact ? (
+          <>
+            <h2>Delete Contact</h2>
+            <p>
+              Are you sure you want to delete{' '}
+              <strong>{`${contact.firstName} ${contact.lastName}`}</strong>?
+            </p>
+            <p>
+              <strong>This action is permanent and cannot be undone.</strong>
+            </p>
+            {deleteError && <p>Error: {deleteError}</p>}
+            <button
+              type="button"
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+            >
+              {isDeleting ? 'Deleting...' : 'Delete'}
+            </button>
+            <button
+              type="button"
+              onClick={onCancelDelete}
+              disabled={isDeleting}
+            >
+              Cancel
+            </button>
           </>
         ) : (
           <p>TODO: This modal mode is not implemented yet.</p>

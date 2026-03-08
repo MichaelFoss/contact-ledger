@@ -4,6 +4,7 @@ import type {
   ContactResponse,
   ContactsResponse,
   CreateContactPayload,
+  DeleteContactResponse,
   ErrorResponse,
   UpdateContactPayload,
 } from '../../shared/types';
@@ -86,6 +87,33 @@ export function App(): JSX.Element {
       previousContacts.map((contact) =>
         contact.id === updatedContact.id ? updatedContact : contact,
       ),
+    );
+    setModalState(null);
+  }
+
+  async function handleDeleteContact(contactId: string): Promise<void> {
+    const response = await fetch(`/api/contacts/${contactId}`, {
+      method: 'DELETE',
+    });
+
+    const data = (await response.json()) as Partial<
+      DeleteContactResponse & ErrorResponse
+    >;
+
+    if (!response.ok) {
+      const message =
+        typeof data.error === 'string'
+          ? data.error
+          : 'Failed to delete contact.';
+      throw new Error(message);
+    }
+
+    if (typeof data.id !== 'string') {
+      throw new Error('Invalid delete response.');
+    }
+
+    setContacts((previousContacts) =>
+      previousContacts.filter((contact) => contact.id !== data.id),
     );
     setModalState(null);
   }
@@ -178,6 +206,15 @@ export function App(): JSX.Element {
                   >
                     Edit
                   </button>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setModalState({ mode: 'deleteConfirm', contact });
+                    }}
+                  >
+                    Delete
+                  </button>
                 </td>
               </tr>
             ))}
@@ -191,7 +228,11 @@ export function App(): JSX.Element {
           contact={modalState.contact}
           onCreate={handleCreateContact}
           onUpdate={handleUpdateContact}
+          onDelete={handleDeleteContact}
           onCancelEdit={() => {
+            setModalState(null);
+          }}
+          onCancelDelete={() => {
             setModalState(null);
           }}
           onClose={() => {
