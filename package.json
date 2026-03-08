@@ -14,7 +14,12 @@
     "build:server": "yarn workspace contact-ledger-server build",
     "format": "prettier --write .",
     "start:client": "yarn workspace contact-ledger-client preview",
-    "start:server": "yarn workspace contact-ledger-server start"
+    "start:server": "yarn workspace contact-ledger-server start",
+    "db:drop": "psql -v ON_ERROR_STOP=1 -d postgres -f sql/db-drop.sql",
+    "db:init": "psql -v ON_ERROR_STOP=1 -d postgres -f sql/db-init.sql && PGPASSWORD=contact_ledger_dev psql -h localhost -v ON_ERROR_STOP=1 -U contact_ledger_user -d contact_ledger -f sql/schema.sql && PGPASSWORD=contact_ledger_dev psql -h localhost -v ON_ERROR_STOP=1 -U contact_ledger_user -d contact_ledger -f sql/db-grants.sql",
+    "db:seed": "PGPASSWORD=contact_ledger_dev psql -h localhost -v ON_ERROR_STOP=1 -U contact_ledger_user -d contact_ledger -f sql/seed.sql",
+    "db:reset": "yarn db:drop && yarn db:init && yarn db:seed",
+    "db:cli": "PGPASSWORD=contact_ledger_dev psql -h localhost -U contact_ledger_user -d contact_ledger"
   },
   "devDependencies": {
     "prettier": "^3.8.1"
