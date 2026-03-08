@@ -1,0 +1,22 @@
+{
+  "name": "contact-ledger",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "yarn@1.22.22",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev:client": "yarn workspace contact-ledger-client dev",
+    "dev:server": "yarn workspace contact-ledger-server dev",
+    "build:client": "yarn workspace contact-ledger-client build",
+    "build:server": "yarn workspace contact-ledger-server build",
+    "format": "prettier --write .",
+    "start:client": "yarn workspace contact-ledger-client preview",
+    "start:server": "yarn workspace contact-ledger-server start"
+  },
+  "devDependencies": {
+    "prettier": "^3.8.1"
+  }
+}
