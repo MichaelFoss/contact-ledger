@@ -342,12 +342,19 @@ both the client and server for contacts.
 These types should represent the canonical shape of a contact record and the
 payloads used for create and update operations.
 
+Shared domain and API types should live in `shared/types`.
+Both the server and client should import shared types from that module.
+
 #### Acceptance Criteria
 
 - A shared `Contact` type exists with all required fields
 - Types exist for create and update contact payloads
 - Types exist for API response shapes where useful
 - API response types model object-wrapped JSON responses
+- Shared type definitions live under `shared/types`
+- Both server and client import shared types from `shared/types`
+- `@shared/*` resolves to `../shared/*` in both app `tsconfig.json` files
+- Both app `tsconfig.json` files include: `["src", "../shared"]`
 - Naming is consistent across client and server
 - Types avoid `any`
 - `balance` is modeled as a `number` in TypeScript
