@@ -29,3 +29,29 @@ body {
   color: #b4c5d3;
   font-weight: 600;
 }
+
+.contact-row {
+  cursor: pointer;
+}
+
+.contact-row:hover {
+  background-color: #12253a;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal {
+  background-color: #112436;
+  border: 1px solid #2f4355;
+  border-radius: 8px;
+  padding: 1rem;
+  width: min(420px, 100%);
+}
