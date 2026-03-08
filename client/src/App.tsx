@@ -1,18 +1,56 @@
 import { useEffect, useState } from 'react';
-import type { Contact, ContactsResponse } from '../../shared/types';
+import type {
+  Contact,
+  ContactResponse,
+  ContactsResponse,
+  CreateContactPayload,
+  ErrorResponse,
+} from '../../shared/types';
 import { ContactModal, type ContactModalMode } from './components/ContactModal';
 import { formatBalance } from './utils/formatBalance';
 
-interface ModalState {
+type ModalState = {
   mode: ContactModalMode;
-  contact: Contact;
-}
+  contact?: Contact;
+};
 
 export function App(): JSX.Element {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [modalState, setModalState] = useState<ModalState | null>(null);
+
+  async function handleCreateContact(
+    payload: CreateContactPayload,
+  ): Promise<void> {
+    const response = await fetch('/api/contacts', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = (await response.json()) as Partial<
+      ContactResponse & ErrorResponse
+    >;
+
+    if (!response.ok) {
+      const message =
+        typeof data.error === 'string'
+          ? data.error
+          : 'Failed to create contact.';
+      throw new Error(message);
+    }
+
+    const createdContact = data.contact;
+    if (!createdContact || typeof createdContact.id !== 'string') {
+      throw new Error('Invalid contact response.');
+    }
+
+    setContacts((previousContacts) => [...previousContacts, createdContact]);
+    setModalState(null);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -53,6 +91,14 @@ export function App(): JSX.Element {
   return (
     <main className="app-shell">
       <h1>Contact Ledger</h1>
+      <button
+        type="button"
+        onClick={() => {
+          setModalState({ mode: 'create' });
+        }}
+      >
+        Create Contact
+      </button>
 
       {isLoading && <p>Loading contacts...</p>}
 
@@ -93,6 +139,7 @@ export function App(): JSX.Element {
         <ContactModal
           mode={modalState.mode}
           contact={modalState.contact}
+          onCreate={handleCreateContact}
           onClose={() => {
             setModalState(null);
           }}
