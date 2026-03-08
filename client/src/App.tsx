@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
 import type { Contact, ContactsResponse } from '../../shared/types';
-import { ContactPlaceholderModal } from './components/ContactPlaceholderModal';
+import { ContactModal, type ContactModalMode } from './components/ContactModal';
 import { formatBalance } from './utils/formatBalance';
+
+interface ModalState {
+  mode: ContactModalMode;
+  contact: Contact;
+}
 
 export function App(): JSX.Element {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
+  const [modalState, setModalState] = useState<ModalState | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -72,7 +77,7 @@ export function App(): JSX.Element {
                 key={contact.id}
                 className="contact-row"
                 onClick={() => {
-                  setSelectedContact(contact);
+                  setModalState({ mode: 'view', contact });
                 }}
               >
                 <td>{`${contact.firstName} ${contact.lastName}`}</td>
@@ -84,11 +89,12 @@ export function App(): JSX.Element {
         </table>
       )}
 
-      {selectedContact && (
-        <ContactPlaceholderModal
-          contact={selectedContact}
+      {modalState && (
+        <ContactModal
+          mode={modalState.mode}
+          contact={modalState.contact}
           onClose={() => {
-            setSelectedContact(null);
+            setModalState(null);
           }}
         />
       )}
