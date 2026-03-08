@@ -113,3 +113,15 @@ contact-ledger/
 - Intentionally small, non-production sample project.
 - No authentication/authorization.
 - No background jobs or external service integrations.
+
+## Screenshots
+
+Below are example UI states from the running application.
+
+### Contact Table
+
+![Contact table view](docs/contact-table.png)
+
+### Delete Confirmation
+
+![Delete confirmation modal](docs/contact-delete-confirm.png)
