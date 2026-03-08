@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Contact, ContactsResponse } from '../../shared/types';
+import { ContactPlaceholderModal } from './components/ContactPlaceholderModal';
 import { formatBalance } from './utils/formatBalance';
 
 export function App(): JSX.Element {
@@ -84,32 +85,12 @@ export function App(): JSX.Element {
       )}
 
       {selectedContact && (
-        <div
-          className="modal-backdrop"
-          onClick={() => {
+        <ContactPlaceholderModal
+          contact={selectedContact}
+          onClose={() => {
             setSelectedContact(null);
           }}
-        >
-          <section
-            className="modal"
-            onClick={(event) => {
-              event.stopPropagation();
-            }}
-          >
-            <h2>{`${selectedContact.firstName} ${selectedContact.lastName}`}</h2>
-            <p>Balance: {formatBalance(selectedContact.balance)}</p>
-            <p>Last status: {selectedContact.lastStatus}</p>
-            <p>TODO: Implement detailed edit form in a future ticket.</p>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedContact(null);
-              }}
-            >
-              Close
-            </button>
-          </section>
-        </div>
+        />
       )}
     </main>
   );
