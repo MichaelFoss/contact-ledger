@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Contact, ContactsResponse } from '../../shared/types';
+import { formatBalance } from './utils/formatBalance';
 
 export function App(): JSX.Element {
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -67,7 +68,7 @@ export function App(): JSX.Element {
             {contacts.map((contact) => (
               <tr key={contact.id}>
                 <td>{`${contact.firstName} ${contact.lastName}`}</td>
-                <td>{contact.balance.toFixed(2)}</td>
+                <td>{formatBalance(contact.balance)}</td>
                 <td>{contact.lastStatus}</td>
               </tr>
             ))}
